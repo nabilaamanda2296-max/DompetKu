@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="pastel">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#ec4899" />
+  <title>DompetKu — Manajemen Keuangan Pribadi & Bersama</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root,
+    html[data-theme="pastel"] {
+      --bg-page: #fdf6f9;
+      --bg-pattern: radial-gradient(#f5d0e1 1px, transparent 1px);
+      --bg-card: #ffffff;
+      --bg-soft: #f9eef4;
+      --text-main: #2d2638;
+      --text-muted: #6e637f;
+      --border-color: #edd9e5;
+      --accent: #ec4899;
+      --accent-hover: #db2777;
+      --accent-soft: #fce7f3;
+      --accent-text: #ffffff;
+      --radius-card: 1.25rem;
+      --radius-btn: 0.85rem;
+      --shadow-card: 0 8px 24px -10px rgba(236, 72, 153, 0.14);
+      --font-body: 'Inter', system-ui, sans-serif;
+    }
+
+    html[data-theme="cute"] {
+      --bg-page: #fff8f0;
+      --bg-pattern: radial-gradient(#ffd6a5 1.5px, transparent 1.5px);
+      --bg-card: #ffffff;
+      --bg-soft: #fff1e6;
+      --text-main: #3b2834;
+      --text-muted: #7c5c6b;
+      --border-color: #ffcdb2;
+      --accent: #ff6b8b;
+      --accent-hover: #f24b70;
+      --accent-soft: #ffe5ec;
+      --accent-text: #ffffff;
+      --radius-card: 1.75rem;
+      --radius-btn: 9999px;
+      --shadow-card: 0 6px 0 0 #ffcdb2;
+      --font-body: 'Fredoka', 'Inter', system-ui, sans-serif;
+    }
+
+    html[data-theme="bold"],
+    html[data-theme="simple"] {
+      --bg-page: #f8fafc;
+      --bg-pattern: linear-gradient(to right, #e2e8f0 1px, transparent 1px), linear-gradient(to bottom, #e2e8f0 1px, transparent 1px);
+      --bg-card: #ffffff;
+      --bg-soft: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-color: #cbd5e1;
+      --accent: #18181b;
+      --accent-hover: #27272a;
+      --accent-soft: #e4e4e7;
+      --accent-text: #ffffff;
+      --radius-card: 0.95rem;
+      --radius-btn: 0.65rem;
+      --shadow-card: 0 2px 10px -4px rgba(15, 23, 42, 0.08);
+      --font-body: 'Inter', system-ui, sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg-page: #0f172a;
+      --bg-pattern: radial-gradient(#1e293b 1px, transparent 1px);
+      --bg-card: #1e293b;
+      --bg-soft: #0f172a;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --border-color: #334155;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --accent-text: #0f172a;
+      --radius-card: 1.1rem;
+      --radius-btn: 0.75rem;
+      --shadow-card: 0 10px 25px -10px rgba(0, 0, 0, 0.55);
+      --font-body: 'Inter', system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-page);
+      background-image: var(--bg-pattern);
+      background-size: 22px 22px;
+      color: var(--text-main);
+      margin: 0;
+      min-height: 100vh;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .theme-card {
+      background-color: var(--bg-card);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      transition: all 0.2s ease;
+    }
+
+    .theme-soft {
+      background-color: var(--bg-soft);
+      border: 1.5px dashed var(--border-color);
+      border-radius: calc(var(--radius-card) - 0.35rem);
+    }
+
+    .theme-btn {
+      background-color: var(--accent);
+      color: var(--accent-text);
+      border-radius: var(--radius-btn);
+      font-weight: 700;
+      transition: transform 0.12s ease, background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .theme-btn:hover { background-color: var(--accent-hover); transform: translateY(-1px); }
+    .theme-btn:active { transform: translateY(0); }
+
+    .theme-btn-soft {
+      background-color: var(--accent-soft);
+      color: var(--text-main);
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-btn);
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+
+    .theme-input {
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      border: 1.5px solid var(--border-color);
+      border-radius: 0.75rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .theme-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .theme-muted { color: var(--text-muted); }
+    .theme-tab-active { background-color: var(--accent); color: var(--accent-text); border-radius: var(--radius-btn); }
+    .theme-tab-inactive { background-color: transparent; color: var(--text-muted); border-radius: var(--radius-btn); }
+    .theme-tab-inactive:hover { background-color: var(--accent-soft); color: var(--text-main); }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 9999px; }
+  </style>
+</head>
+<body class="p-3 sm:p-5">
+
+  <div id="toastContainer" class="fixed top-4 right-4 z-[90] flex flex-col gap-2 max-w-[90vw] sm:max-w-sm pointer-events-none"></div>
+
+  <!-- LAYAR KUNCI PIN & RUANG BERSAMA -->
+  <div id="lockScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4" style="background-color: var(--bg-page); background-image: var(--bg-pattern); background-size: 22px 22px;">
+    <div class="theme-card w-full max-w-md p-6 sm:p-8 text-center">
+      <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl mb-3 text-3xl" style="background-color: var(--accent-soft); border: 2px dashed var(--border-color);">
+        🔐
+      </div>
+      <div class="flex items-center justify-center gap-2">
+        <h1 class="text-2xl font-extrabold tracking-tight">DompetKu</h1>
+        <span id="lockSyncDot" class="w-3 h-3 rounded-full bg-red-500 inline-block" title="Status Firebase"></span>
+      </div>
+      <p id="lockSubtitle" class="theme-muted text-sm mt-1">Masukkan PIN / Kata Sandi & Kode Ruang untuk membuka catatan.</p>
+
+      <div class="theme-soft mt-4 p-3 text-left text-xs leading-relaxed">
+        <strong>ℹ️ Info Ruang & Penyimpanan:</strong><br />
+        PIN & identitas ruang tersimpan lokal di <code>localStorage</code>. Transaksi disinkronkan via Firebase Realtime Database saat <code>firebaseConfig</code> aktif.
+      </div>
+
+      <form id="lockForm" class="mt-5 space-y-3 text-left">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="roomCodeInput" class="block text-xs font-bold mb-1">Kode Ruang</label>
+            <input id="roomCodeInput" type="text" maxlength="24" placeholder="Contoh: RUANG01" class="theme-input w-full px-3 py-2 text-sm font-semibold uppercase" />
+          </div>
+          <div>
+            <label for="actorNameInput" class="block text-xs font-bold mb-1">Nama Penginput</label>
+            <input id="actorNameInput" type="text" maxlength="24" placeholder="Contoh: Nabila" class="theme-input w-full px-3 py-2 text-sm font-semibold" />
+          </div>
+        </div>
+        <div>
+          <label for="lockPasswordInput" class="block text-xs font-bold mb-1">PIN / Kata Sandi</label>
+          <input id="lockPasswordInput" type="password" autocomplete="off" placeholder="Minimal 4 karakter / angka" class="theme-input w-full px-3.5 py-2.5 text-sm font-semibold" required />
+        </div>
+        <div id="lockConfirmWrapper" class="hidden">
+          <label for="lockPasswordConfirm" class="block text-xs font-bold mb-1">Ulangi PIN / Kata Sandi</label>
+          <input id="lockPasswordConfirm" type="password" autocomplete="off" placeholder="Ketik ulang sandi baru" class="theme-input w-full px-3.5 py-2.5 text-sm font-semibold" />
+        </div>
+        <p id="lockError" class="hidden text-xs font-bold text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2"></p>
+        <button id="lockSubmitBtn" type="submit" class="theme-btn w-full py-2.5 text-sm">
+          Buka DompetKu
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- APLIKASI UTAMA -->
+  <div id="appRoot" class="hidden max-w-5xl mx-auto pb-12">
+
+    <header class="theme-card p-4 sm:p-5 mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0" style="background-color: var(--accent-soft); border: 2px dashed var(--border-color);">
+          👛
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-xl sm:text-2xl font-extrabold leading-none">DompetKu</h1>
+            <span id="periodBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full" style="background-color: var(--accent-soft); border: 1px solid var(--border-color);">
+              Bulanan
+            </span>
+            <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full border border-red-200 bg-red-50 text-red-700">
+              <span id="syncDot" class="w-2 h-2 rounded-full bg-red-500"></span>
+              <span id="syncStatusText">Lokal Saja</span>
+            </span>
+          </div>
+          <p id="periodDateLabel" class="theme-muted text-xs mt-1 font-medium">Periode berjalan</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center gap-1 p-1 rounded-xl border" style="border-color: var(--border-color); background-color: var(--bg-soft);">
+          <button type="button" onclick="setTheme('pastel')" class="px-2 py-1 text-xs font-bold rounded-lg" style="background:#fce7f3;color:#9d174d;">Pastel</button>
+          <button type="button" onclick="setTheme('cute')" class="px-2 py-1 text-xs font-bold rounded-lg" style="background:#ffe5ec;color:#c9184a;">Cute</button>
+          <button type="button" onclick="setTheme('simple')" class="px-2 py-1 text-xs font-bold rounded-lg" style="background:#e4e4e7;color:#18181b;">Simple</button>
+          <button type="button" onclick="setTheme('dark')" class="px-2 py-1 text-xs font-bold rounded-lg" style="background:#0f172a;color:#38bdf8;">Dark</button>
+        </div>
+        <button type="button" onclick="lockApp()" class="theme-btn-soft px-3 py-1.5 text-xs flex items-center gap-1.5">
+          🔒 Kunci
+        </button>
+      </div>
+    </header>
+
+    <nav class="theme-card p-1.5 mb-4 flex gap-1 overflow-x-auto" aria-label="Navigasi Utama">
+      <button type="button" onclick="switchTab('kategori')" data-tab="kategori" class="tab-btn flex-1 min-w-[96px] px-3 py-2.5 text-xs sm:text-sm font-bold whitespace-nowrap transition">🧩 Kategori</button>
+      <button type="button" onclick="switchTab('ringkasan')" data-tab="ringkasan" class="tab-btn flex-1 min-w-[96px] px-3 py-2.5 text-xs sm:text-sm font-bold whitespace-nowrap transition">📊 Ringkasan</button>
+      <button type="button" onclick="switchTab('transaksi')" data-tab="transaksi" class="tab-btn flex-1 min-w-[96px] px-3 py-2.5 text-xs sm:text-sm font-bold whitespace-nowrap transition">💸 Transaksi</button>
+      <button type="button" onclick="switchTab('tabungan')" data-tab="tabungan" class="tab-btn flex-1 min-w-[96px] px-3 py-2.5 text-xs sm:text-sm font-bold whitespace-nowrap transition">🐷 Tabungan</button>
+      <button type="button" onclick="switchTab('riwayat')" data-tab="riwayat" class="tab-btn flex-1 min-w-[96px] px-3 py-2.5 text-xs sm:text-sm font-bold whitespace-nowrap transition">🗂️ Riwayat</button>
+    </nav>
+
+    <div id="carryOverBanner" class="hidden theme-card mb-4 p-4 border-2 border-emerald-400 bg-emerald-50 text-emerald-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="text-xs sm:text-sm font-semibold">
+        ✨ Ada sisa saldo dari periode lalu sebesar <strong id="carryOverAmountText">Rp0</strong>. Mau ditambahkan ke saldo awal periode ini?
+      </div>
+      <div class="flex gap-2 shrink-0">
+        <button type="button" onclick="applyCarryOver()" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition">Tambahkan</button>
+        <button type="button" onclick="dismissCarryOver()" class="px-3 py-1.5 rounded-lg bg-emerald-200 text-emerald-900 text-xs font-bold hover:bg-emerald-300 transition">Abaikan</button>
+      </div>
+    </div>
+
+    <div id="globalAlertBanner" class="hidden mb-4 rounded-xl border-2 border-red-400 bg-red-50 p-3.5 text-xs sm:text-sm font-bold text-red-800"></div>
+
+    <!-- TAB 1: KATEGORI -->
+    <section id="tab-kategori" class="tab-panel space-y-4">
+      <div class="theme-card p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold flex items-center gap-2"><span>💰</span> Saldo Awal & Periode</h2>
+            <p class="theme-muted text-xs">Atur modal awal dan frekuensi pembagian uangmu kapan saja.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="openSettingsModal()" class="theme-btn-soft px-3 py-2 text-xs">⚙️ Pengaturan & Sandi</button>
+            <button type="button" onclick="startNewPeriod()" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition">🔄 Mulai Periode Baru / Tutup Periode</button>
+          </div>
+        </div>
+
+        <form id="periodSetupForm" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+          <div>
+            <label for="initialBalanceInput" class="block text-xs font-bold mb-1">Saldo Awal Periode (Rp)</label>
+            <input id="initialBalanceInput" type="number" inputmode="numeric" min="0" step="1" placeholder="Contoh: 1500000" class="theme-input w-full px-3 py-2 text-sm font-bold" required />
+          </div>
+          <div>
+            <label for="periodFrequencySelect" class="block text-xs font-bold mb-1">Frekuensi Periode</label>
+            <select id="periodFrequencySelect" class="theme-input w-full px-3 py-2 text-sm font-bold">
+              <option value="Harian">Harian</option>
+              <option value="Mingguan">Mingguan</option>
+              <option value="Bulanan">Bulanan</option>
+            </select>
+          </div>
+          <button type="submit" class="theme-btn w-full py-2.5 text-sm">Simpan Saldo & Periode</button>
+        </form>
+      </div>
+
+      <div class="theme-card p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold flex items-center gap-2"><span>🧩</span> Pembagian Kategori Bebas</h2>
+            <p class="theme-muted text-xs">Bebas tambah/edit/hapus kategori tanpa batas (total maksimal 100%).</p>
+          </div>
+          <div id="allocationSummaryBadge" class="text-xs font-extrabold px-3 py-1.5 rounded-full border" style="background-color: var(--accent-soft); border-color: var(--border-color);">
+            Terpakai: 0% • Sisa: 100%
+          </div>
+        </div>
+
+        <div class="w-full h-3 rounded-full overflow-hidden mb-4 border" style="background-color: var(--bg-soft); border-color: var(--border-color);">
+          <div id="allocationTotalBar" class="h-full transition-all duration-300" style="width: 0%; background-color: var(--accent);"></div>
+        </div>
+
+        <form id="categoryForm" class="theme-soft p-3.5 mb-4 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+          <input id="editCategoryId" type="hidden" value="" />
+          <div class="sm:col-span-5">
+            <label for="catNameInput" class="block text-xs font-bold mb-1">Nama Kategori</label>
+            <input id="catNameInput" type="text" maxlength="32" placeholder="Contoh: Jajan, Kebutuhan, Tabungan" class="theme-input w-full px-3 py-2 text-sm font-semibold" required />
+          </div>
+          <div class="sm:col-span-3">
+            <label for="catPercentInput" class="block text-xs font-bold mb-1">Persentase (%)</label>
+            <input id="catPercentInput" type="number" inputmode="numeric" min="1" max="100" step="1" placeholder="20" class="theme-input w-full px-3 py-2 text-sm font-bold" required />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="catColorSelect" class="block text-xs font-bold mb-1">Warna Chip</label>
+            <select id="catColorSelect" class="theme-input w-full px-2.5 py-2 text-sm font-semibold">
+              <option value="#ec4899">Pink</option>
+              <option value="#8b5cf6">Ungu</option>
+              <option value="#0ea5e9">Biru</option>
+              <option value="#10b981">Hijau</option>
+              <option value="#f59e0b">Kuning</option>
+              <option value="#f97316">Oranye</option>
+              <option value="#ef4444">Merah</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2 flex gap-1.5">
+            <button id="catSubmitBtn" type="submit" class="theme-btn w-full py-2 text-xs sm:text-sm">+ Tambah</button>
+            <button id="catCancelEditBtn" type="button" onclick="resetCategoryForm()" class="hidden theme-btn-soft px-2.5 py-2 text-xs">Batal</button>
+          </div>
+        </form>
+
+        <div id="categoryList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: RINGKASAN -->
+    <section id="tab-ringkasan" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="theme-card p-4 border-l-4" style="border-left-color: #3b82f6;">
+          <p class="theme-muted text-xs font-bold">💰 Saldo Awal</p>
+          <p id="metricInitial" class="text-base sm:text-xl font-extrabold mt-1">Rp0</p>
+        </div>
+        <div class="theme-card p-4 border-l-4" style="border-left-color: #ef4444;">
+          <p class="theme-muted text-xs font-bold">📉 Total Pengeluaran</p>
+          <p id="metricExpense" class="text-base sm:text-xl font-extrabold mt-1 text-red-600">Rp0</p>
+        </div>
+        <div class="theme-card p-4 border-l-4" style="border-left-color: #10b981;">
+          <p class="theme-muted text-xs font-bold">📈 Total Pemasukan</p>
+          <p id="metricIncome" class="text-base sm:text-xl font-extrabold mt-1 text-emerald-600">Rp0</p>
+        </div>
+        <div class="theme-card p-4 border-l-4" style="border-left-color: var(--accent);">
+          <p class="theme-muted text-xs font-bold">✨ Sisa Uang</p>
+          <p id="metricRemaining" class="text-base sm:text-xl font-extrabold mt-1">Rp0</p>
+        </div>
+      </div>
+
+      <div class="theme-card p-4 sm:p-5">
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold">📊 Progres Anggaran per Kategori</h2>
+            <p class="theme-muted text-xs">Otomatis berubah warna saat ≥80% (Waspada) atau &gt;100% (Over-Budget).</p>
+          </div>
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-300">Live Monitor</span>
+        </div>
+        <div id="summaryProgressList" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: TRANSAKSI -->
+    <section id="tab-transaksi" class="tab-panel hidden space-y-4">
+      <div class="theme-card p-4 sm:p-5">
+        <h2 class="text-base sm:text-lg font-extrabold mb-1">💸 Catat Transaksi Harian</h2>
+        <p class="theme-muted text-xs mb-4">Tanggal, jam, menit, dan nama penginput otomatis dicatat saat disimpan.</p>
+
+        <form id="transactionForm" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+          <div class="sm:col-span-2">
+            <label for="txTypeSelect" class="block text-xs font-bold mb-1">Jenis</label>
+            <select id="txTypeSelect" class="theme-input w-full px-3 py-2 text-sm font-bold">
+              <option value="expense">Pengeluaran</option>
+              <option value="income">Pemasukan</option>
+            </select>
+          </div>
+          <div class="sm:col-span-3">
+            <label for="txCategorySelect" class="block text-xs font-bold mb-1">Kategori</label>
+            <select id="txCategorySelect" class="theme-input w-full px-3 py-2 text-sm font-semibold" required></select>
+          </div>
+          <div class="sm:col-span-3">
+            <label for="txAmountInput" class="block text-xs font-bold mb-1">Nominal (Rp)</label>
+            <input id="txAmountInput" type="number" inputmode="numeric" min="1" step="1" placeholder="25000" class="theme-input w-full px-3 py-2 text-sm font-bold" required />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="txNoteInput" class="block text-xs font-bold mb-1">Catatan</label>
+            <input id="txNoteInput" type="text" maxlength="60" placeholder="Beli kopi..." class="theme-input w-full px-3 py-2 text-sm" />
+          </div>
+          <div class="sm:col-span-2">
+            <button type="submit" class="theme-btn w-full py-2 text-sm">+ Simpan</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="theme-card p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm sm:text-base font-extrabold">🧾 Daftar Transaksi Periode Berjalan</h3>
+          <span id="txCountBadge" class="text-xs font-bold px-2.5 py-1 rounded-full" style="background-color: var(--accent-soft);">0 transaksi</span>
+        </div>
+        <div id="transactionList" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: TABUNGAN -->
+    <section id="tab-tabungan" class="tab-panel hidden space-y-4">
+      <div class="theme-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-l-4" style="border-left-color: #10b981;">
+        <div>
+          <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 mb-2">Celengan Utama</span>
+          <h2 class="text-sm font-bold theme-muted">Total Saldo Tabungan Terkumpul</h2>
+          <p id="savingsTotalDisplay" class="text-3xl sm:text-4xl font-extrabold mt-1 text-emerald-600">Rp0</p>
+        </div>
+        <div class="flex flex-col sm:items-end gap-2">
+          <button type="button" onclick="openWithdrawModal()" class="px-4 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs sm:text-sm font-bold transition shadow-sm">
+            🪙 Tarik / Gunakan Tabungan
+          </button>
+          <p class="theme-muted text-[11px]">Otomatis tercatat sebagai transaksi harian.</p>
+        </div>
+      </div>
+
+      <div class="theme-card p-4 sm:p-5 space-y-3">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold">⚡ Potong Otomatis Awal Periode</h3>
+            <p class="theme-muted text-xs mt-0.5">
+              Jika aktif, setiap menekan <strong>Mulai Periode Baru</strong>, aplikasi otomatis menyisihkan uang sesuai persentase kategori <strong>Tabungan</strong>.
+            </p>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer shrink-0">
+            <input id="autoSaveToggle" type="checkbox" class="sr-only peer" />
+            <div class="w-11 h-6 bg-gray-300 rounded-full peer peer-checked:bg-emerald-500 after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full"></div>
+          </label>
+        </div>
+        <div id="autoSaveStatusInfo" class="theme-soft p-3 text-xs font-medium"></div>
+      </div>
+
+      <div class="theme-card p-4 sm:p-5">
+        <h3 class="text-sm sm:text-base font-extrabold mb-3">📜 Riwayat Aktivitas Tabungan</h3>
+        <div id="savingsLogList" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: RIWAYAT -->
+    <section id="tab-riwayat" class="tab-panel hidden space-y-4">
+      <div class="theme-card p-2 flex gap-2">
+        <button type="button" onclick="switchHistorySubTab('periode')" id="subTabPeriodeBtn" class="flex-1 py-2 text-xs sm:text-sm font-bold rounded-xl transition">📅 Riwayat Periode</button>
+        <button type="button" onclick="switchHistorySubTab('harian')" id="subTabHarianBtn" class="flex-1 py-2 text-xs sm:text-sm font-bold rounded-xl transition">🕒 Riwayat Transaksi Harian</button>
+      </div>
+
+      <div id="historySubPeriode" class="space-y-3">
+        <div class="rounded-xl border-2 border-amber-300 bg-amber-50 text-amber-900 p-3.5 text-xs sm:text-sm font-semibold">
+          ⚠️ <strong>Info Batas Snapshot:</strong> Riwayat periode disimpan otomatis maksimal <strong id="maxHistoryLabel">60</strong> periode terakhir (FIFO).
+        </div>
+        <div id="periodHistoryList" class="space-y-3"></div>
+      </div>
+
+      <div id="historySubHarian" class="hidden space-y-3">
+        <div class="rounded-xl border-2 border-sky-300 bg-sky-50 text-sky-900 p-3.5 text-xs sm:text-sm font-semibold">
+          ⚠️ <strong>Info Batas Riwayat Harian:</strong> Riwayat transaksi harian disimpan maksimal <strong>60 hari terakhir</strong>.
+        </div>
+        <div id="dailyHistoryList" class="space-y-2"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL PENGATURAN -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-[70] bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="theme-card w-full max-w-md p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold">⚙️ Pengaturan, Backup & Sandi</h3>
+        <button type="button" onclick="closeSettingsModal()" class="theme-btn-soft px-2.5 py-1 text-xs">✕</button>
+      </div>
+      <div class="theme-soft p-3.5 space-y-2">
+        <label for="maxHistorySelect" class="block text-xs font-bold">Batas Maksimal Snapshot Riwayat Periode</label>
+        <select id="maxHistorySelect" class="theme-input w-full px-3 py-2 text-sm font-bold">
+          <option value="30">30 Periode Terakhir</option>
+          <option value="60">60 Periode Terakhir</option>
+        </select>
+        <button type="button" onclick="saveMaxHistorySetting()" class="theme-btn-soft w-full py-2 text-xs">Simpan Batas Snapshot</button>
+      </div>
+      <div class="theme-soft p-3.5 space-y-2">
+        <h4 class="text-xs font-extrabold">💾 Cadangan Data (JSON)</h4>
+        <div class="flex gap-2">
+          <button type="button" onclick="exportBackupJson()" class="theme-btn-soft flex-1 py-2 text-xs">Download Backup</button>
+          <label class="theme-btn-soft flex-1 py-2 text-xs text-center cursor-pointer">
+            Import Backup
+            <input id="importBackupInput" type="file" accept="application/json,.json" class="hidden" onchange="importBackupJson(event)" />
+          </label>
+        </div>
+      </div>
+      <form id="changePasswordForm" class="theme-soft p-3.5 space-y-2.5">
+        <h4 class="text-xs font-extrabold">🔐 Ubah PIN / Kata Sandi</h4>
+        <input id="oldPasswordInput" type="password" placeholder="Sandi saat ini" class="theme-input w-full px-3 py-2 text-xs font-semibold" required />
+        <input id="newPasswordInput" type="password" placeholder="Sandi baru (min. 4 karakter)" class="theme-input w-full px-3 py-2 text-xs font-semibold" required />
+        <button type="submit" class="theme-btn w-full py-2 text-xs">Perbarui Sandi</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL TARIK TABUNGAN -->
+  <div id="withdrawModal" class="hidden fixed inset-0 z-[70] bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="theme-card w-full max-w-md p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold">🪙 Tarik / Gunakan Tabungan</h3>
+        <button type="button" onclick="closeWithdrawModal()" class="theme-btn-soft px-2.5 py-1 text-xs">✕</button>
+      </div>
+      <form id="withdrawForm" class="space-y-3">
+        <div>
+          <label for="withdrawAmountInput" class="block text-xs font-bold mb-1">Nominal Penarikan (Rp)</label>
+          <input id="withdrawAmountInput" type="number" inputmode="numeric" min="1" step="1" placeholder="50000" class="theme-input w-full px-3 py-2 text-sm font-bold" required />
+        </div>
+        <div>
+          <label for="withdrawNoteInput" class="block text-xs font-bold mb-1">Keperluan / Catatan</label>
+          <input id="withdrawNoteInput" type="text" maxlength="60" placeholder="Contoh: Beli buku, dana darurat..." class="theme-input w-full px-3 py-2 text-sm" required />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-sm font-bold transition">Konfirmasi Tarik Tabungan</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT UTAMA + FIREBASE REALTIME DATABASE -->
+  <script type="module">
+    import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import { getDatabase, ref, set, onValue } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js';
+
+    const firebaseConfig = {
+      apiKey: 'AIzaSyB2r8nEoMK3tO1Duhgq3KOxitgWhMwgMJc',
+      authDomain: 'dompetku-bersama.firebaseapp.com',
+      databaseURL: 'https://dompetku-bersama-default-rtdb.asia-southeast1.firebasedatabase.app',
+      projectId: 'dompetku-bersama',
+      storageBucket: 'dompetku-bersama.firebasestorage.app',
+      messagingSenderId: '765769002134',
+      appId: '1:765769002134:web:afe09bef657df784a466b7'
+    };
+
+    const STORAGE_KEY = 'dompetku_app_state_v2';
+    const AUTH_KEY = 'dompetku_app_password_v2';
+    const ROOM_META_KEY = 'dompetku_room_meta_v1';
+
+    const DEFAULT_STATE = {
+      theme: 'pastel',
+      maxPeriodHistory: 60,
+      autoSaveEnabled: true,
+      carryOverAmount: 0,
+      carryOverDismissed: false,
+      savingsBalance: 0,
+      savingsLogs: [],
+      categories: [
+        { id: 'cat_kebutuhan', name: 'Kebutuhan', percent: 50, color: '#0ea5e9' },
+        { id: 'cat_jajan', name: 'Jajan & Hiburan', percent: 30, color: '#ec4899' },
+        { id: 'cat_tabungan', name: 'Tabungan', percent: 20, color: '#10b981' }
+      ],
+      currentPeriod: {
+        id: 'p_init',
+        frequency: 'Bulanan',
+        initialBalance: 0,
+        startedAt: new Date().toISOString(),
+        transactions: []
+      },
+      periodHistory: [],
+      dailyHistory: []
+    };
+
+    function cloneDefaultState() {
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function isFirebaseConfigured(cfg) {
+      return Boolean(
+        cfg &&
+        cfg.apiKey && !String(cfg.apiKey).startsWith('ISI_') &&
+        cfg.databaseURL && !String(cfg.databaseURL).startsWith('ISI_')
+      );
+    }
+
+    let db = null;
+    let firebaseReady = false;
+    let unsubscribeRoom = null;
+    let suppressRemoteApply = false;
+    let roomMeta = loadRoomMeta();
+    let state = loadState();
+    let activeTab = 'kategori';
+    let activeHistorySubTab = 'periode';
+    const expandedDayKeys = new Set();
+
+    function loadRoomMeta() {
+      try {
+        const raw = localStorage.getItem(ROOM_META_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return {
+          roomCode: String(parsed.roomCode || '').trim().toUpperCase(),
+          actorName: String(parsed.actorName || '').trim()
+        };
+      } catch {
+        return { roomCode: '', actorName: '' };
+      }
+    }
+
+    function saveRoomMeta() {
+      localStorage.setItem(ROOM_META_KEY, JSON.stringify(roomMeta));
+    }
+
+    function sanitizeRoomKey(code) {
+      return String(code || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '_');
+    }
+
+    function normalizeState(parsed) {
+      const base = cloneDefaultState();
+      const src = parsed && typeof parsed === 'object' ? parsed : {};
+      return {
+        ...base,
+        ...src,
+        currentPeriod: {
+          ...base.currentPeriod,
+          ...(src.currentPeriod || {}),
+          transactions: Array.isArray(src?.currentPeriod?.transactions) ? src.currentPeriod.transactions : []
+        },
+        categories: Array.isArray(src.categories) && src.categories.length > 0 ? src.categories : base.categories,
+        periodHistory: Array.isArray(src.periodHistory) ? src.periodHistory : [],
+        dailyHistory: Array.isArray(src.dailyHistory) ? src.dailyHistory : [],
+        savingsLogs: Array.isArray(src.savingsLogs) ? src.savingsLogs : []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return cloneDefaultState();
+        return normalizeState(JSON.parse(raw));
+      } catch {
+        return cloneDefaultState();
+      }
+    }
+
+    function pruneDailyHistory60Days() {
+      const cutoff = Date.now() - 60 * 24 * 60 * 60 * 1000;
+      state.dailyHistory = (state.dailyHistory || []).filter((item) => {
+        const ts = new Date(item.timestamp).getTime();
+        return !Number.isNaN(ts) && ts >= cutoff;
+      });
+    }
+
+    function setSyncStatus(mode, label) {
+      const dot = document.getElementById('syncDot');
+      const lockDot = document.getElementById('lockSyncDot');
+      const badge = document.getElementById('syncStatusBadge');
+      const text = document.getElementById('syncStatusText');
+
+      const palette = {
+        local: { dot: 'bg-red-500', badge: 'border-red-200 bg-red-50 text-red-700' },
+        connecting: { dot: 'bg-amber-400', badge: 'border-amber-200 bg-amber-50 text-amber-800' },
+        live: { dot: 'bg-emerald-500', badge: 'border-emerald-200 bg-emerald-50 text-emerald-700' }
+      }[mode] || { dot: 'bg-red-500', badge: 'border-red-200 bg-red-50 text-red-700' };
+
+      if (dot) dot.className = `w-2 h-2 rounded-full ${palette.dot}`;
+      if (lockDot) lockDot.className = `w-3 h-3 rounded-full ${palette.dot} inline-block`;
+      if (badge) badge.className = `inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${palette.badge}`;
+      if (text) text.textContent = label;
+    }
+
+    function saveState() {
+      pruneDailyHistory60Days();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {
+        showToast('Gagal menyimpan ke localStorage (kapasitas penuh).', 'error');
+      }
+
+      const roomKey = sanitizeRoomKey(roomMeta.roomCode);
+      if (firebaseReady && db && roomKey && !suppressRemoteApply) {
+        set(ref(db, `dompetku_rooms/${roomKey}`), {
+          updatedAt: new Date().toISOString(),
+          updatedBy: roomMeta.actorName || 'Anggota',
+          state
+        }).catch(() => {
+          showToast('Gagal sinkron ke Firebase (cek rules database).', 'warn');
+        });
+      }
+    }
+
+    function connectRoomListener() {
+      if (typeof unsubscribeRoom === 'function') {
+        unsubscribeRoom();
+        unsubscribeRoom = null;
+      }
+
+      const roomKey = sanitizeRoomKey(roomMeta.roomCode);
+      if (!isFirebaseConfigured(firebaseConfig)) {
+        firebaseReady = false;
+        setSyncStatus('local', 'Lokal Saja');
+        return;
+      }
+
+      try {
+        const existing = getApps().find((a) => a.name === 'dompetku_app');
+        const app = existing || initializeApp(firebaseConfig, 'dompetku_app');
+        db = getDatabase(app);
+        firebaseReady = true;
+      } catch {
+        firebaseReady = false;
+        setSyncStatus('local', 'Config Error');
+        return;
+      }
+
+      if (!roomKey) {
+        setSyncStatus('connecting', 'Tanpa Kode Ruang');
+        return;
+      }
+
+      setSyncStatus('connecting', `Menghubungkan (${roomKey})...`);
+      const roomRef = ref(db, `dompetku_rooms/${roomKey}`);
+      unsubscribeRoom = onValue(
+        roomRef,
+        (snapshot) => {
+          setSyncStatus('live', `Ruang: ${roomKey}`);
+          const payload = snapshot.val();
+          if (payload && payload.state) {
+            suppressRemoteApply = true;
+            state = normalizeState(payload.state);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            setTheme(state.theme, false);
+            renderAll();
+            suppressRemoteApply = false;
+          } else {
+            saveState();
+          }
+        },
+        () => {
+          setSyncStatus('local', 'Gagal Sync');
+        }
+      );
+    }
+
+    function formatRp(num) {
+      return 'Rp' + Math.round(Number(num) || 0).toLocaleString('id-ID');
+    }
+
+    function formatTimestamp(isoString) {
+      const d = isoString ? new Date(isoString) : new Date();
+      if (Number.isNaN(d.getTime())) return '-';
+      const dateStr = d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+      const timeStr = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false });
+      return `${dateStr}, ${timeStr}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function parseCleanNumber(rawValue) {
+      if (typeof rawValue === 'number') return Number.isFinite(rawValue) ? Math.round(rawValue) : NaN;
+      const cleaned = String(rawValue ?? '').replace(/[^\d.-]/g, '').trim();
+      if (!cleaned) return NaN;
+      const num = Number(cleaned);
+      return Number.isFinite(num) ? Math.round(num) : NaN;
+    }
+
+    function isSavingsCategory(cat) {
+      return Boolean(cat && /tabung|saving|celeng/i.test(cat.name));
+    }
+
+    function getCategoryById(id) {
+      return state.categories.find((c) => c.id === id) || null;
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const el = document.createElement('div');
+      const colorClass = type === 'error' ? 'bg-red-600 text-white' : type === 'warn' ? 'bg-amber-500 text-white' : 'bg-emerald-600 text-white';
+      el.className = `${colorClass} px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-bold pointer-events-auto transition-opacity duration-300`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 2600);
+    }
+
+    function setTheme(themeName, shouldSave = true) {
+      const allowed = ['pastel', 'cute', 'simple', 'dark'];
+      const normalized = themeName === 'bold' ? 'simple' : themeName;
+      const target = allowed.includes(normalized) ? normalized : 'pastel';
+      document.documentElement.setAttribute('data-theme', target);
+      state.theme = target;
+      if (shouldSave) saveState();
+    }
+
+    function hashSimple(str) {
+      return btoa(unescape(encodeURIComponent('dk_' + str)));
+    }
+
+    function initLockScreen() {
+      const savedPass = localStorage.getItem(AUTH_KEY);
+      document.getElementById('roomCodeInput').value = roomMeta.roomCode || '';
+      document.getElementById('actorNameInput').value = roomMeta.actorName || '';
+      document.getElementById('lockPasswordInput').value = '';
+      document.getElementById('lockPasswordConfirm').value = '';
+      document.getElementById('lockError').classList.add('hidden');
+
+      const subtitle = document.getElementById('lockSubtitle');
+      const confirmWrap = document.getElementById('lockConfirmWrapper');
+      const submitBtn = document.getElementById('lockSubmitBtn');
+
+      if (!savedPass) {
+        subtitle.textContent = 'Selamat datang! Buat PIN / Kata Sandi baru untuk mengamankan DompetKu.';
+        confirmWrap.classList.remove('hidden');
+        submitBtn.textContent = 'Buat Sandi & Masuk';
+      } else {
+        subtitle.textContent = 'Masukkan PIN / Kata Sandi & Kode Ruang untuk membuka catatan.';
+        confirmWrap.classList.add('hidden');
+        submitBtn.textContent = 'Buka DompetKu';
+      }
+
+      document.getElementById('lockScreen').classList.remove('hidden');
+      document.getElementById('appRoot').classList.add('hidden');
+    }
+
+    function lockApp() {
+      initLockScreen();
+      showToast('Aplikasi dikunci.', 'warn');
+    }
+
+    function switchTab(tabName) {
+      activeTab = tabName;
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`)?.classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-tab') === tabName;
+        btn.classList.toggle('theme-tab-active', active);
+        btn.classList.toggle('theme-tab-inactive', !active);
+      });
+      renderAll();
+    }
+
+    function switchHistorySubTab(sub) {
+      activeHistorySubTab = sub;
+      const pDiv = document.getElementById('historySubPeriode');
+      const hDiv = document.getElementById('historySubHarian');
+      const pBtn = document.getElementById('subTabPeriodeBtn');
+      const hBtn = document.getElementById('subTabHarianBtn');
+      if (sub === 'periode') {
+        pDiv.classList.remove('hidden');
+        hDiv.classList.add('hidden');
+        pBtn.className = 'flex-1 py-2 text-xs sm:text-sm font-bold rounded-xl transition theme-tab-active';
+        hBtn.className = 'flex-1 py-2 text-xs sm:text-sm font-bold rounded-xl transition theme-tab-inactive';
+      } else {
+        pDiv.classList.add('hidden');
+        hDiv.classList.remove('hidden');
+        hBtn.className = 'flex-1 py-2 text-xs sm:text-sm font-bold rounded-xl transition theme-tab-active';
+        pBtn.className = 'flex-1 py-2 text-xs sm:text-sm font-bold rounded-xl transition theme-tab-inactive';
+      }
+      renderHistory();
+    }
+
+    function computeStats() {
+      const initial = Number(state.currentPeriod.initialBalance) || 0;
+      const txs = state.currentPeriod.transactions || [];
+      let totalExpense = 0;
+      let totalIncome = 0;
+      const spentMap = {};
+      const incomeMap = {};
+
+      txs.forEach((tx) => {
+        const amt = Number(tx.amount) || 0;
+        if (tx.type === 'expense') {
+          totalExpense += amt;
+          spentMap[tx.categoryId] = (spentMap[tx.categoryId] || 0) + amt;
+        } else {
+          totalIncome += amt;
+          incomeMap[tx.categoryId] = (incomeMap[tx.categoryId] || 0) + amt;
+        }
+      });
+
+      const catStats = state.categories.map((cat) => {
+        const budget = Math.round((initial * (Number(cat.percent) || 0)) / 100);
+        const spent = spentMap[cat.id] || 0;
+        const inc = incomeMap[cat.id] || 0;
+        const pctUsed = budget > 0 ? (spent / budget) * 100 : spent > 0 ? 999 : 0;
+        return { ...cat, budget, spent, income: inc, pctUsed };
+      });
+
+      const totalAllocatedPct = state.categories.reduce((acc, c) => acc + (Number(c.percent) || 0), 0);
+      const remainingBalance = initial + totalIncome - totalExpense;
+      return { initial, totalExpense, totalIncome, remainingBalance, catStats, totalAllocatedPct };
+    }
+
+    function renderAll() {
+      const stats = computeStats();
+      document.getElementById('periodBadge').textContent = state.currentPeriod.frequency || 'Bulanan';
+      const roomInfo = roomMeta.roomCode ? ` • Ruang: ${roomMeta.roomCode}` : '';
+      document.getElementById('periodDateLabel').textContent = `Dimulai: ${formatTimestamp(state.currentPeriod.startedAt)}${roomInfo}`;
+
+      const carryBanner = document.getElementById('carryOverBanner');
+      if (state.carryOverAmount > 0 && !state.carryOverDismissed) {
+        carryBanner.classList.remove('hidden');
+        document.getElementById('carryOverAmountText').textContent = formatRp(state.carryOverAmount);
+      } else {
+        carryBanner.classList.add('hidden');
+      }
+
+      const overCats = stats.catStats.filter((c) => c.budget > 0 && c.spent > c.budget);
+      const alertBanner = document.getElementById('globalAlertBanner');
+      if (overCats.length > 0) {
+        const names = overCats.map((c) => `${c.name} (lebih ${formatRp(c.spent - c.budget)})`).join(', ');
+        alertBanner.classList.remove('hidden');
+        alertBanner.innerHTML = `⚠️ Peringatan Over-Budget: Kategori <u>${escapeHtml(names)}</u> melewati batas persentase!`;
+      } else {
+        alertBanner.classList.add('hidden');
+      }
+
+      renderKategori(stats);
+      renderRingkasan(stats);
+      renderTransaksi();
+      renderTabungan();
+      renderHistory();
+    }
+
+    function renderKategori(stats) {
+      const balInput = document.getElementById('initialBalanceInput');
+      const freqSelect = document.getElementById('periodFrequencySelect');
+      if (document.activeElement !== balInput) balInput.value = state.currentPeriod.initialBalance || '';
+      if (document.activeElement !== freqSelect) freqSelect.value = state.currentPeriod.frequency || 'Bulanan';
+
+      const remPct = Math.max(0, 100 - stats.totalAllocatedPct);
+      document.getElementById('allocationSummaryBadge').textContent = `Terpakai: ${stats.totalAllocatedPct}% • Sisa: ${remPct}%`;
+      document.getElementById('allocationTotalBar').style.width = `${Math.min(100, stats.totalAllocatedPct)}%`;
+
+      const listEl = document.getElementById('categoryList');
+      if (state.categories.length === 0) {
+        listEl.innerHTML = `<div class="theme-soft p-5 text-center text-xs theme-muted sm:col-span-2">Belum ada kategori.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = stats.catStats.map((cat) => {
+        const savingsTag = isSavingsCategory(cat)
+          ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">Auto-Tabungan</span>`
+          : '';
+        return `
+          <div class="theme-soft p-3.5 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="w-3 h-3 rounded-full shrink-0" style="background-color: ${escapeHtml(cat.color || '#ec4899')};"></span>
+                <span class="font-extrabold text-sm truncate">${escapeHtml(cat.name)}</span>
+                ${savingsTag}
+              </div>
+              <div class="mt-1 flex items-center gap-2 text-xs">
+                <span class="font-bold px-2 py-0.5 rounded-full text-white" style="background-color: ${escapeHtml(cat.color || '#ec4899')};">${cat.percent}%</span>
+                <span class="font-extrabold">${formatRp(cat.budget)}</span>
+              </div>
+            </div>
+            <div class="flex gap-1.5 shrink-0">
+              <button type="button" onclick="editCategory('${escapeHtml(cat.id)}')" class="theme-btn-soft px-2.5 py-1.5 text-xs">Edit</button>
+              <button type="button" onclick="deleteCategory('${escapeHtml(cat.id)}')" class="px-2.5 py-1.5 rounded-lg bg-red-100 text-red-700 hover:bg-red-200 text-xs font-bold transition">Hapus</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderRingkasan(stats) {
+      document.getElementById('metricInitial').textContent = formatRp(stats.initial);
+      document.getElementById('metricExpense').textContent = formatRp(stats.totalExpense);
+      document.getElementById('metricIncome').textContent = formatRp(stats.totalIncome);
+      const mRem = document.getElementById('metricRemaining');
+      mRem.textContent = formatRp(stats.remainingBalance);
+      mRem.className = `text-base sm:text-xl font-extrabold mt-1 ${stats.remainingBalance < 0 ? 'text-red-600' : 'text-emerald-600'}`;
+
+      const listEl = document.getElementById('summaryProgressList');
+      listEl.innerHTML = stats.catStats.map((cat) => {
+        const pct = Math.round(cat.pctUsed);
+        let barColor = cat.color || '#10b981';
+        let statusBadge = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Aman</span>`;
+        if (cat.pctUsed > 100) {
+          barColor = '#ef4444';
+          statusBadge = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-800">⚠️ Over-Budget</span>`;
+        } else if (cat.pctUsed >= 80) {
+          barColor = '#f59e0b';
+          statusBadge = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">⚡ Waspada</span>`;
+        }
+        return `
+          <div class="theme-soft p-3.5 space-y-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full" style="background-color:${escapeHtml(cat.color || '#ec4899')};"></span>
+                <span class="font-extrabold text-sm">${escapeHtml(cat.name)} (${cat.percent}%)</span>
+                ${statusBadge}
+              </div>
+              <span class="text-xs font-bold">${formatRp(cat.spent)} / ${formatRp(cat.budget)}</span>
+            </div>
+            <div class="w-full h-3 rounded-full overflow-hidden bg-gray-200">
+              <div class="h-full transition-all duration-300" style="width:${Math.min(100, Math.max(0, cat.pctUsed))}%; background-color:${barColor};"></div>
+            </div>
+            <div class="flex justify-between text-[11px] theme-muted font-medium">
+              <span>Terpakai: ${cat.budget > 0 ? pct + '%' : 'Belum ada saldo awal'}</span>
+              <span>Sisa pos: ${formatRp(cat.budget - cat.spent)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTransaksi() {
+      const catSelect = document.getElementById('txCategorySelect');
+      const currentVal = catSelect.value;
+      catSelect.innerHTML = state.categories.map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)} (${c.percent}%)</option>`).join('');
+      if (state.categories.some((c) => c.id === currentVal)) catSelect.value = currentVal;
+
+      const txs = state.currentPeriod.transactions || [];
+      document.getElementById('txCountBadge').textContent = `${txs.length} transaksi`;
+      const listEl = document.getElementById('transactionList');
+      if (txs.length === 0) {
+        listEl.innerHTML = `<div class="theme-soft p-5 text-center text-xs theme-muted">Belum ada transaksi di periode ini.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = txs.map((tx) => {
+        const isExp = tx.type === 'expense';
+        return `
+          <div class="theme-soft p-3 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-extrabold px-2 py-0.5 rounded-full text-white" style="background-color:${isExp ? '#ef4444' : '#10b981'};">${escapeHtml(tx.categoryName || 'Umum')}</span>
+                <span class="text-sm font-bold truncate">${escapeHtml(tx.note || (isExp ? 'Pengeluaran' : 'Pemasukan'))}</span>
+              </div>
+              <p class="text-[11px] theme-muted mt-0.5">🕒 ${formatTimestamp(tx.timestamp)}${tx.actor ? ` • oleh ${escapeHtml(tx.actor)}` : ''}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-sm font-extrabold ${isExp ? 'text-red-600' : 'text-emerald-600'}">${isExp ? '-' : '+'}${formatRp(tx.amount)}</span>
+              <button type="button" onclick="deleteTransaction('${escapeHtml(tx.id)}')" class="px-2 py-1 rounded-lg bg-red-100 text-red-700 hover:bg-red-200 text-xs font-bold transition">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTabungan() {
+      document.getElementById('savingsTotalDisplay').textContent = formatRp(state.savingsBalance);
+      document.getElementById('autoSaveToggle').checked = Boolean(state.autoSaveEnabled);
+      const savCat = state.categories.find(isSavingsCategory);
+      const statusEl = document.getElementById('autoSaveStatusInfo');
+      if (!state.autoSaveEnabled) {
+        statusEl.innerHTML = `Status: <strong>Nonaktif</strong>.`;
+      } else if (!savCat) {
+        statusEl.innerHTML = `Status: <strong>Aktif</strong>, namun belum ada kategori bernama <em>Tabungan</em>.`;
+      } else {
+        const preview = Math.round(((Number(state.currentPeriod.initialBalance) || 0) * (Number(savCat.percent) || 0)) / 100);
+        statusEl.innerHTML = `Status: <strong>Aktif</strong> • Kategori <strong>${escapeHtml(savCat.name)} (${savCat.percent}%)</strong> → estimasi: <strong>${formatRp(preview)}</strong>.`;
+      }
+
+      const logs = state.savingsLogs || [];
+      const logEl = document.getElementById('savingsLogList');
+      if (logs.length === 0) {
+        logEl.innerHTML = `<div class="theme-soft p-5 text-center text-xs theme-muted">Belum ada aktivitas tabungan.</div>`;
+        return;
+      }
+      logEl.innerHTML = logs.map((item) => {
+        const isAdd = item.type === 'add';
+        return `
+          <div class="theme-soft p-3 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-sm font-bold truncate">${escapeHtml(item.note || (isAdd ? 'Setoran' : 'Penarikan'))}</p>
+              <p class="text-[11px] theme-muted">🕒 ${formatTimestamp(item.timestamp)}</p>
+            </div>
+            <span class="text-sm font-extrabold shrink-0 ${isAdd ? 'text-emerald-600' : 'text-rose-600'}">${isAdd ? '+' : '-'}${formatRp(item.amount)}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderHistory() {
+      document.getElementById('maxHistoryLabel').textContent = String(state.maxPeriodHistory || 60);
+      const pList = document.getElementById('periodHistoryList');
+      const snaps = state.periodHistory || [];
+      if (snaps.length === 0) {
+        pList.innerHTML = `<div class="theme-card p-6 text-center text-xs theme-muted">Belum ada snapshot periode tersimpan.</div>`;
+      } else {
+        pList.innerHTML = snaps.map((snap, idx) => `
+          <div class="theme-card p-4 space-y-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full" style="background-color: var(--accent-soft); border: 1px solid var(--border-color);">Periode #${snaps.length - idx}</span>
+                <span class="text-xs font-bold theme-muted">${escapeHtml(snap.frequency || 'Bulanan')}</span>
+              </div>
+              <span class="text-[11px] theme-muted">Ditutup: ${formatTimestamp(snap.closedAt)}</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs pt-1">
+              <div class="theme-soft p-2.5"><span class="theme-muted block">Saldo Awal</span><strong>${formatRp(snap.initialBalance)}</strong></div>
+              <div class="theme-soft p-2.5"><span class="theme-muted block">Pengeluaran</span><strong class="text-red-600">-${formatRp(snap.totalExpense)}</strong></div>
+              <div class="theme-soft p-2.5"><span class="theme-muted block">Pemasukan</span><strong class="text-emerald-600">+${formatRp(snap.totalIncome)}</strong></div>
+              <div class="theme-soft p-2.5"><span class="theme-muted block">Sisa</span><strong class="text-emerald-700">${formatRp(snap.remainingBalance)}</strong></div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const hList = document.getElementById('dailyHistoryList');
+      pruneDailyHistory60Days();
+      const txs = state.dailyHistory || [];
+      if (txs.length === 0) {
+        hList.innerHTML = `<div class="theme-card p-6 text-center text-xs theme-muted">Belum ada riwayat transaksi harian.</div>`;
+        return;
+      }
+
+      const groupsMap = new Map();
+      txs.forEach((tx) => {
+        const d = tx.timestamp ? new Date(tx.timestamp) : new Date();
+        const validDate = Number.isNaN(d.getTime()) ? new Date() : d;
+        const year = validDate.getFullYear();
+        const month = String(validDate.getMonth() + 1).padStart(2, '0');
+        const day = String(validDate.getDate()).padStart(2, '0');
+        const dayKey = `${year}-${month}-${day}`;
+        if (!groupsMap.has(dayKey)) {
+          groupsMap.set(dayKey, { dayKey, dateObj: new Date(year, validDate.getMonth(), validDate.getDate()), items: [], totalExpense: 0, totalIncome: 0 });
+        }
+        const grp = groupsMap.get(dayKey);
+        grp.items.push(tx);
+        const amt = Number(tx.amount) || 0;
+        if (tx.type === 'expense') grp.totalExpense += amt;
+        else grp.totalIncome += amt;
+      });
+
+      const sortedAsc = Array.from(groupsMap.values()).sort((a, b) => a.dateObj - b.dateObj);
+      const groupsToRender = sortedAsc.map((grp, idx) => ({ ...grp, dayNumber: idx + 1 })).reverse();
+      if (expandedDayKeys.size === 0 && groupsToRender.length > 0) expandedDayKeys.add(groupsToRender[0].dayKey);
+
+      hList.innerHTML = groupsToRender.map((grp) => {
+        const isOpen = expandedDayKeys.has(grp.dayKey);
+        const dateBadge = grp.dateObj.toLocaleDateString('id-ID', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+        const itemsHtml = grp.items.map((tx) => {
+          const isExp = tx.type === 'expense';
+          return `
+            <div class="theme-soft p-3 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full text-white" style="background-color:${isExp ? '#ef4444' : '#10b981'};">${escapeHtml(tx.categoryName || 'Umum')}</span>
+                  <span class="text-sm font-bold truncate">${escapeHtml(tx.note || (isExp ? 'Pengeluaran' : 'Pemasukan'))}</span>
+                </div>
+                <p class="text-[11px] theme-muted mt-0.5">🕒 ${formatTimestamp(tx.timestamp)}${tx.actor ? ` • oleh ${escapeHtml(tx.actor)}` : ''}</p>
+              </div>
+              <span class="text-sm font-extrabold shrink-0 ${isExp ? 'text-red-600' : 'text-emerald-600'}">${isExp ? '-' : '+'}${formatRp(tx.amount)}</span>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="theme-card overflow-hidden">
+            <button type="button" onclick="toggleDayAccordion('${escapeHtml(grp.dayKey)}')" class="w-full p-4 flex items-center justify-between gap-3 text-left transition hover:opacity-95">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-sm sm:text-base font-extrabold">Hari-${grp.dayNumber}</span>
+                  <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full" style="background-color: var(--accent-soft); border: 1px solid var(--border-color);">${escapeHtml(dateBadge)}</span>
+                  <span class="text-[11px] theme-muted font-semibold">${grp.items.length} transaksi</span>
+                </div>
+                <div class="flex flex-wrap gap-3 text-xs font-bold mt-1.5">
+                  <span class="text-red-600">Keluar: -${formatRp(grp.totalExpense)}</span>
+                  <span class="text-emerald-600">Masuk: +${formatRp(grp.totalIncome)}</span>
+                </div>
+              </div>
+              <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg shrink-0" style="background-color: var(--bg-soft); border: 1px solid var(--border-color);">${isOpen ? '▲ Tutup' : '▼ Buka'}</span>
+            </button>
+            <div class="${isOpen ? 'block' : 'hidden'} px-4 pb-4 pt-1 space-y-2 border-t" style="border-color: var(--border-color);">${itemsHtml}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function registerPwaManifest() {
+      try {
+        if (window.location.protocol === 'file:') return;
+        const manifest = {
+          name: 'DompetKu',
+          short_name: 'DompetKu',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#fdf6f9',
+          theme_color: '#ec4899'
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch {
+        // Abaikan jika browser tidak mendukung blob manifest
+      }
+    }
+
+    window.setTheme = (t) => setTheme(t, true);
+    window.lockApp = lockApp;
+    window.switchTab = switchTab;
+    window.switchHistorySubTab = switchHistorySubTab;
+    window.toggleDayAccordion = (k) => {
+      if (expandedDayKeys.has(k)) expandedDayKeys.delete(k);
+      else expandedDayKeys.add(k);
+      renderHistory();
+    };
+    window.applyCarryOver = () => {
+      state.currentPeriod.initialBalance = (Number(state.currentPeriod.initialBalance) || 0) + (Number(state.carryOverAmount) || 0);
+      state.carryOverAmount = 0;
+      state.carryOverDismissed = true;
+      saveState();
+      showToast('Sisa periode lalu ditambahkan ke saldo awal!');
+      renderAll();
+    };
+    window.dismissCarryOver = () => { state.carryOverDismissed = true; saveState(); renderAll(); };
+    window.resetCategoryForm = () => {
+      document.getElementById('editCategoryId').value = '';
+      document.getElementById('catNameInput').value = '';
+      document.getElementById('catPercentInput').value = '';
+      document.getElementById('catSubmitBtn').textContent = '+ Tambah';
+      document.getElementById('catCancelEditBtn').classList.add('hidden');
+    };
+    window.editCategory = (id) => {
+      const cat = getCategoryById(id);
+      if (!cat) return;
+      document.getElementById('editCategoryId').value = cat.id;
+      document.getElementById('catNameInput').value = cat.name;
+      document.getElementById('catPercentInput').value = cat.percent;
+      document.getElementById('catColorSelect').value = cat.color || '#ec4899';
+      document.getElementById('catSubmitBtn').textContent = 'Simpan';
+      document.getElementById('catCancelEditBtn').classList.remove('hidden');
+    };
+    window.deleteCategory = (id) => {
+      state.categories = state.categories.filter((c) => c.id !== id);
+      saveState();
+      showToast('Kategori dihapus.');
+      renderAll();
+    };
+    window.deleteTransaction = (txId) => {
+      const tx = state.currentPeriod.transactions.find((t) => t.id === txId);
+      if (!tx) return;
+      const cat = getCategoryById(tx.categoryId);
+      if (isSavingsCategory(cat) || tx.isSavingsSync) {
+        state.savingsBalance = tx.type === 'expense' ? Math.max(0, state.savingsBalance - tx.amount) : state.savingsBalance + tx.amount;
+      }
+      state.currentPeriod.transactions = state.currentPeriod.transactions.filter((t) => t.id !== txId);
+      saveState();
+      showToast('Transaksi dihapus.');
+      renderAll();
+    };
+    window.startNewPeriod = () => {
+      const stats = computeStats();
+      const nowIso = new Date().toISOString();
+      state.periodHistory.unshift({
+        id: 'snap_' + Date.now(),
+        frequency: state.currentPeriod.frequency,
+        initialBalance: stats.initial,
+        totalExpense: stats.totalExpense,
+        totalIncome: stats.totalIncome,
+        remainingBalance: stats.remainingBalance,
+        startedAt: state.currentPeriod.startedAt,
+        closedAt: nowIso
+      });
+      const maxCap = Number(state.maxPeriodHistory) || 60;
+      if (state.periodHistory.length > maxCap) state.periodHistory = state.periodHistory.slice(0, maxCap);
+
+      state.carryOverAmount = stats.remainingBalance > 0 ? stats.remainingBalance : 0;
+      state.carryOverDismissed = !(stats.remainingBalance > 0);
+      state.currentPeriod = { id: 'p_' + Date.now(), frequency: state.currentPeriod.frequency, initialBalance: stats.initial, startedAt: nowIso, transactions: [] };
+
+      if (state.autoSaveEnabled && stats.initial > 0) {
+        const savCat = state.categories.find(isSavingsCategory);
+        if (savCat && savCat.percent > 0) {
+          const autoAmount = Math.round((stats.initial * savCat.percent) / 100);
+          if (autoAmount > 0) {
+            state.savingsBalance += autoAmount;
+            state.savingsLogs.unshift({ id: 's_' + Date.now(), type: 'add', amount: autoAmount, note: `Potong otomatis awal periode (${savCat.percent}%)`, timestamp: nowIso });
+            const autoTx = { id: 'tx_' + Date.now(), type: 'expense', categoryId: savCat.id, categoryName: savCat.name, amount: autoAmount, note: `Auto-Tabungan awal periode (${savCat.percent}%)`, actor: roomMeta.actorName || '', timestamp: nowIso, isSavingsSync: true };
+            state.currentPeriod.transactions.unshift(autoTx);
+            state.dailyHistory.unshift(autoTx);
+          }
+        }
+      }
+      saveState();
+      showToast('Periode baru dimulai & snapshot tersimpan!');
+      renderAll();
+    };
+    window.openSettingsModal = () => {
+      document.getElementById('maxHistorySelect').value = String(state.maxPeriodHistory || 60);
+      document.getElementById('settingsModal').classList.remove('hidden');
+    };
+    window.closeSettingsModal = () => document.getElementById('settingsModal').classList.add('hidden');
+    window.saveMaxHistorySetting = () => {
+      const val = Number(document.getElementById('maxHistorySelect').value) === 30 ? 30 : 60;
+      state.maxPeriodHistory = val;
+      if (state.periodHistory.length > val) state.periodHistory = state.periodHistory.slice(0, val);
+      saveState();
+      showToast(`Batas riwayat periode diatur ke ${val} snapshot.`);
+      renderAll();
+    };
+    window.exportBackupJson = () => {
+      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), roomCode: roomMeta.roomCode, state }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `dompetku-backup-${roomMeta.roomCode || 'lokal'}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON diunduh.');
+    };
+    window.importBackupJson = (event) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          state = normalizeState(parsed.state || parsed);
+          saveState();
+          renderAll();
+          showToast('Backup berhasil dipulihkan!');
+        } catch {
+          showToast('File backup tidak valid.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    };
+    window.openWithdrawModal = () => {
+      document.getElementById('withdrawAmountInput').value = '';
+      document.getElementById('withdrawNoteInput').value = '';
+      document.getElementById('withdrawModal').classList.remove('hidden');
+    };
+    window.closeWithdrawModal = () => document.getElementById('withdrawModal').classList.add('hidden');
+
+    document.addEventListener('DOMContentLoaded', () => {
+      registerPwaManifest();
+      setTheme(state.theme, false);
+      setSyncStatus(isFirebaseConfigured(firebaseConfig) ? 'connecting' : 'local', isFirebaseConfigured(firebaseConfig) ? 'Siap Sync' : 'Lokal Saja');
+
+      document.getElementById('lockForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const savedPass = localStorage.getItem(AUTH_KEY);
+        const pass = document.getElementById('lockPasswordInput').value.trim();
+        const confirmPass = document.getElementById('lockPasswordConfirm').value.trim();
+        const errEl = document.getElementById('lockError');
+
+        if (pass.length < 4) {
+          errEl.textContent = 'PIN / Kata Sandi minimal 4 karakter atau angka.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        if (!savedPass) {
+          if (pass !== confirmPass) {
+            errEl.textContent = 'Konfirmasi sandi tidak cocok.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          localStorage.setItem(AUTH_KEY, hashSimple(pass));
+        } else if (hashSimple(pass) !== savedPass) {
+          errEl.textContent = 'PIN / Kata Sandi salah.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        roomMeta = {
+          roomCode: sanitizeRoomKey(document.getElementById('roomCodeInput').value),
+          actorName: document.getElementById('actorNameInput').value.trim()
+        };
+        saveRoomMeta();
+
+        errEl.classList.add('hidden');
+        document.getElementById('lockScreen').classList.add('hidden');
+        document.getElementById('appRoot').classList.remove('hidden');
+        connectRoomListener();
+        switchTab('kategori');
+      });
+
+      document.getElementById('periodSetupForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const bal = parseCleanNumber(document.getElementById('initialBalanceInput').value);
+        const freq = document.getElementById('periodFrequencySelect').value;
+        if (!Number.isFinite(bal) || bal < 0) return showToast('Nominal saldo awal tidak valid.', 'error');
+        state.currentPeriod.initialBalance = bal;
+        state.currentPeriod.frequency = freq;
+        saveState();
+        showToast('Saldo awal & frekuensi periode disimpan!');
+        renderAll();
+      });
+
+      document.getElementById('categoryForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('editCategoryId').value;
+        const name = document.getElementById('catNameInput').value.trim();
+        const percent = parseCleanNumber(document.getElementById('catPercentInput').value);
+        const color = document.getElementById('catColorSelect').value;
+        if (!name || !Number.isFinite(percent) || percent <= 0) return showToast('Nama & persentase harus valid.', 'error');
+        const otherTotal = state.categories.filter((c) => c.id !== editId).reduce((acc, c) => acc + (Number(c.percent) || 0), 0);
+        if (otherTotal + percent > 100) return showToast(`Total melebihi 100% (sisa: ${100 - otherTotal}%).`, 'error');
+
+        if (editId) {
+          const target = getCategoryById(editId);
+          if (target) { target.name = name; target.percent = percent; target.color = color; }
+          showToast('Kategori diperbarui.');
+        } else {
+          state.categories.push({ id: 'cat_' + Date.now(), name, percent, color });
+          showToast('Kategori ditambahkan.');
+        }
+        window.resetCategoryForm();
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('transactionForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const type = document.getElementById('txTypeSelect').value;
+        const categoryId = document.getElementById('txCategorySelect').value;
+        const amount = parseCleanNumber(document.getElementById('txAmountInput').value);
+        const note = document.getElementById('txNoteInput').value.trim();
+        if (!categoryId || !Number.isFinite(amount) || amount <= 0) return showToast('Pilih kategori & nominal > 0.', 'error');
+
+        const cat = getCategoryById(categoryId);
+        const nowIso = new Date().toISOString();
+        const tx = {
+          id: 'tx_' + Date.now(),
+          type,
+          categoryId,
+          categoryName: cat ? cat.name : 'Umum',
+          amount,
+          note: note || (type === 'expense' ? 'Pengeluaran' : 'Pemasukan'),
+          actor: roomMeta.actorName || '',
+          timestamp: nowIso,
+          isSavingsSync: isSavingsCategory(cat)
+        };
+        state.currentPeriod.transactions.unshift(tx);
+        state.dailyHistory.unshift(tx);
+
+        if (isSavingsCategory(cat)) {
+          if (type === 'expense') {
+            state.savingsBalance += amount;
+            state.savingsLogs.unshift({ id: 's_' + Date.now(), type: 'add', amount, note: `Setoran tabungan: ${tx.note}`, timestamp: nowIso });
+          } else {
+            state.savingsBalance = Math.max(0, state.savingsBalance - amount);
+            state.savingsLogs.unshift({ id: 's_' + Date.now(), type: 'withdraw', amount, note: `Penyesuaian/tarik: ${tx.note}`, timestamp: nowIso });
+          }
+        }
+
+        document.getElementById('txAmountInput').value = '';
+        document.getElementById('txNoteInput').value = '';
+        saveState();
+        showToast('Transaksi dicatat!');
+        renderAll();
+      });
+
+      document.getElementById('autoSaveToggle').addEventListener('change', (e) => {
+        state.autoSaveEnabled = e.target.checked;
+        saveState();
+        renderTabungan();
+      });
+
+      document.getElementById('withdrawForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const amount = parseCleanNumber(document.getElementById('withdrawAmountInput').value);
+        const note = document.getElementById('withdrawNoteInput').value.trim();
+        if (!Number.isFinite(amount) || amount <= 0) return showToast('Nominal tidak valid.', 'error');
+        if (amount > state.savingsBalance) return showToast('Saldo tabungan tidak cukup.', 'error');
+
+        const nowIso = new Date().toISOString();
+        state.savingsBalance -= amount;
+        state.savingsLogs.unshift({ id: 's_' + Date.now(), type: 'withdraw', amount, note: note || 'Penggunaan tabungan', timestamp: nowIso });
+
+        const savCat = state.categories.find(isSavingsCategory);
+        const tx = {
+          id: 'tx_' + Date.now(),
+          type: 'income',
+          categoryId: savCat ? savCat.id : 'cat_tabungan_tarik',
+          categoryName: savCat ? savCat.name : 'Tabungan',
+          amount,
+          note: `Tarik tabungan: ${note || 'Keperluan'}`,
+          actor: roomMeta.actorName || '',
+          timestamp: nowIso,
+          isSavingsSync: true
+        };
+        state.currentPeriod.transactions.unshift(tx);
+        state.dailyHistory.unshift(tx);
+
+        window.closeWithdrawModal();
+        saveState();
+        showToast('Tabungan ditarik & tercatat!');
+        renderAll();
+      });
+
+      document.getElementById('changePasswordForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const oldPass = document.getElementById('oldPasswordInput').value.trim();
+        const newPass = document.getElementById('newPasswordInput').value.trim();
+        if (hashSimple(oldPass) !== localStorage.getItem(AUTH_KEY)) return showToast('Sandi saat ini salah.', 'error');
+        if (newPass.length < 4) return showToast('Sandi baru minimal 4 karakter.', 'error');
+        localStorage.setItem(AUTH_KEY, hashSimple(newPass));
+        document.getElementById('oldPasswordInput').value = '';
+        document.getElementById('newPasswordInput').value = '';
+        window.closeSettingsModal();
+        showToast('PIN / Kata Sandi diperbarui!');
+      });
+
+      initLockScreen();
+      switchHistorySubTab('periode');
+    });
+  </script>
+</body>
+</html>
