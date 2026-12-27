@@ -1,0 +1,9 @@
+{
+  "name": "DompetKu",
+  "short_name": "DompetKu",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fdf6f9",
+  "theme_color": "#ec4899"
+}
